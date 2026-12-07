@@ -1,7 +1,7 @@
 'use strict';
 const SCOPE=self.registration.scope;
 const PREFIX='gorilla-draw:'+SCOPE+':';
-const CACHE=PREFIX+'v3.3.0';
+const CACHE=PREFIX+'v3.4.0';
 const indexURL=new URL('index.html',SCOPE).href;
 const rootURL=new URL('./',SCOPE).href;
 const assets=['index.html','manifest.webmanifest','icons/gd-192.png','icons/gd-512.png'].map(p=>new URL(p,SCOPE).href);

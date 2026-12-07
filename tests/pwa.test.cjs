@@ -23,11 +23,11 @@ function pwaLogicTests(source,manifestText,URLImpl,RequestImpl,ResponseImpl){
     new Function('self','caches','fetch','URL','Request','Response',source)(self,caches,fetch,URLImpl,RequestImpl,ResponseImpl);
     let pending=null;
     events.install({waitUntil:p=>pending=p});await pending;
-    const active='gorilla-draw:'+scope+':v3.3.0';
+    const active='gorilla-draw:'+scope+':v3.4.0';
     ok(store.get(active).size===4&&store.get(active).has(index),'install cache 4 assets');
-    store.set('gorilla-draw:'+scope+':v3.2.0',new Map());store.set('other-app',new Map());
+    store.set('gorilla-draw:'+scope+':v3.3.0',new Map());store.set('other-app',new Map());
     events.activate({waitUntil:p=>pending=p});await pending;
-    ok(claimed&&!store.has('gorilla-draw:'+scope+':v3.2.0')&&store.has('other-app'),'scoped cache cleanup');
+    ok(claimed&&!store.has('gorilla-draw:'+scope+':v3.3.0')&&store.has('other-app'),'scoped cache cleanup');
     const fire=async(url,mode='navigate',method='GET')=>{let p;events.fetch({request:{url,mode,method},respondWith:v=>p=v});return p?await p:null;};
     ok((await fire(scope)).ok&&networkCalls===1,'online navigation');
     online=false;

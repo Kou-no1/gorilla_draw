@@ -88,6 +88,18 @@ input[type=number]{width:82px;min-width:0;min-height:44px;border:1px solid var(-
 .rotation-absence-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px;margin:10px 0}.rotation-absence-number{padding:5px;font-size:13px;min-height:44px}.rotation-absence-number.absent[aria-pressed=true]{background:#161514;border:1px dashed #c1b5a5;color:#d1c7b6;text-decoration:line-through}
 .pwa-status{font-size:11px;color:var(--muted)}[data-project=on] .pwa-status{display:none}
 @media print{.pwa-status,#install-app,.class-picker{display:none!important}}
+
+/* Classroom QA: touch targets, focus and narrow-screen fit. */
+#storage.storage-warning{color:#ffd58a;font-weight:750;max-width:260px;white-space:normal}#save-retry{font-size:12px;min-height:44px}
+.class-picker summary{min-height:44px;display:flex;align-items:center;flex-wrap:wrap;gap:8px;line-height:1.45}
+.class-picker summary strong{margin-left:0;overflow-wrap:anywhere}
+.class-rename input{min-width:0;width:100%}.class-slot,.mode-button{min-width:0;overflow-wrap:anywhere}
+.seat-card{min-width:0}.seat-scroll{max-width:100%;-webkit-overflow-scrolling:touch}.seat-grid{min-width:0;width:100%}
+.seat-card:focus-visible{outline-offset:1px}
+.history li,.group-card,.person,.rotation-person,.tally-cell{min-width:0}
+@media(max-width:480px){.wrap{padding-inline:10px}.panel{padding:12px}.top-tools{width:100%;gap:6px}.top-tools button{padding:7px 10px;font-size:12px}.mode-button{padding:10px;min-height:72px}.mode-button small{font-size:10px}.mode-button span{font-size:10px}.rule-input{gap:6px}.rule-input input{width:58px}.row .choice{min-width:44px}.class-rename label{width:100%}.class-rename input{flex:1 1 120px}.class-rename button{flex:0 1 auto}.rotation-now{grid-template-columns:repeat(auto-fit,minmax(70px,1fr))}}
+@media(max-width:350px){.batch-choices{grid-template-columns:repeat(3,minmax(0,1fr))}.batch-custom input{width:64px}.top-tools #storage{flex-basis:100%}.rule-input input{width:52px}}
+@media print{html[data-printing=on] .print-root .print-page{margin:0;box-sizing:border-box}.print-card-grid .print-bingo-card{min-width:0}.print-seat{break-inside:avoid}}
 </style>
 <style id="print-page-style"></style>
 </head>
@@ -95,7 +107,7 @@ input[type=number]{width:82px;min-width:0;min-height:44px;border:1px solid var(-
 <main class="wrap">
 <header class="top">
 <div><h1 class="brand">GORILLA DRAW</h1><p class="tag">運命をひらく · 教室のランダムツール</p></div>
-<div class="top-tools"><span id="storage"></span><span id="pwa-status" class="pwa-status"></span><button id="install-app" class="teacher-only" type="button" hidden>アプリを追加</button><button id="theme" type="button">シンプル表示</button><button id="project" type="button" aria-pressed="false">教室投影</button><button type="button" id="fullscreen">全画面</button></div>
+<div class="top-tools"><span id="storage" role="status" aria-live="polite"></span><button type="button" id="save-retry" class="teacher-only" hidden>保存を再試行</button><span id="pwa-status" class="pwa-status"></span><button id="install-app" class="teacher-only" type="button" hidden>アプリを追加</button><button id="theme" type="button">シンプル表示</button><button id="project" type="button" aria-pressed="false">教室投影</button><button type="button" id="fullscreen">全画面</button></div>
 </header>
 <details class="panel class-picker" id="class-picker"><summary>学級切り替え <strong id="class-current">学級 1</strong></summary><p class="muted">最大10学級。番号・履歴・結果を独立して保存します。児童名は学級名に入力しないでください。</p><div id="class-slots" class="class-slots"></div><div class="row class-rename"><label for="class-label">現在の学級名</label><input id="class-label" type="text" maxlength="24" autocomplete="off" placeholder="例：5年1組"><button id="class-name-save" type="button">名前を設定</button></div></details>
 <nav class="modes" id="modes" aria-label="モードを選ぶ"></nav>
@@ -170,7 +182,7 @@ input[type=number]{width:82px;min-width:0;min-height:44px;border:1px solid var(-
 </section>
 </aside>
 </div>
-<noscript>このツールにはJavaScriptが必要です。</noscript><footer>GORILLA DRAW · v3.3.0 · 番号・結果は端末内、氏名・個別条件はメモリーのみ</footer>
+<noscript>このツールにはJavaScriptが必要です。</noscript><footer>GORILLA DRAW · v3.4.0 · 番号・結果は端末内、氏名・個別条件はメモリーのみ</footer>
 </main>
 <section id="print-root" class="print-root" aria-label="印刷用ページ"></section>
 <dialog id="result" aria-labelledby="result-heading" aria-describedby="result-caption">
@@ -525,8 +537,11 @@ function bootClassroom(core,cc,doc,win){
   let groupMode='count',groupValue=6,seatRows=6,seatCols=6,storageOK=true;
   const teacher=createTeacherCore(core,cc);
   let pairs=[],locks=[],selectedSeat=null,dragSeat=null,seatUndo=null,projecting=false;
+  const sessions=new Map(),unsavedSlots=new Set();
+  let metadataDirty=false,metaLabelsPending=false,metaActivePending=false;
   const storageRead=key=>{try{return win.localStorage.getItem(key);}catch{storageOK=false;return null;}};
-  slot=util.classSlot(storageRead(SLOT_KEY));classLabels=util.restoreLabels(storageRead(LABELS_KEY));
+  const rawLabels=storageRead(LABELS_KEY);
+  slot=util.classSlot(storageRead(SLOT_KEY));classLabels=util.restoreLabels(rawLabels);
   ({draw:DRAW_KEY,extra:EXTRA_KEY}=util.keys(slot));
   const raw=storageRead(DRAW_KEY);
   state=core.restore(raw)||core.fresh();
@@ -537,10 +552,42 @@ function bootClassroom(core,cc,doc,win){
   else if(cc.eligible(state).length>36){seatCols=Math.ceil(Math.sqrt(cc.eligible(state).length));seatRows=Math.ceil(cc.eligible(state).length/seatCols);}
   const dialog=$('result'),fill=buf=>win.crypto.getRandomValues(buf);
   const say=message=>{$('notice').textContent=message;};
-  function persist(){
-    try{win.localStorage.setItem(DRAW_KEY,JSON.stringify(state));win.localStorage.setItem(EXTRA_KEY,JSON.stringify(extra));win.localStorage.setItem(SLOT_KEY,String(slot));win.localStorage.setItem(LABELS_KEY,JSON.stringify(classLabels));storageOK=true;}
-    catch{storageOK=false;}
-    $('storage').textContent=storageOK?'番号・設定を自動保存':'保存できません · この画面内のみ';
+  function renderStorage(){
+    const warning=unsavedSlots.size||metadataDirty||!storageOK;
+    $('storage').textContent=warning?'未保存のデータあり · この画面を閉じないでください':'番号・設定を自動保存';
+    $('storage').classList.toggle('storage-warning',Boolean(warning));
+    $('save-retry').hidden=!warning||projecting;
+    $('save-retry').disabled=busy||projecting;
+  }
+  function writeProfile(i,snapshot){
+    const keys=util.keys(i);
+    try{win.localStorage.setItem(keys.draw,snapshot.draw);win.localStorage.setItem(keys.extra,snapshot.extra);unsavedSlots.delete(i);return true;}
+    catch{unsavedSlots.add(i);return false;}
+  }
+  function persist(options={}){
+    const snapshot={draw:JSON.stringify(state),extra:JSON.stringify(extra)};
+    sessions.set(slot,snapshot);storageOK=writeProfile(slot,snapshot);
+    // Global metadata is updated only on explicit class switches and renames.
+    metaActivePending=metaActivePending||options.active===true;
+    metaLabelsPending=metaLabelsPending||options.labels===true;
+    try{
+      if(metaActivePending){win.localStorage.setItem(SLOT_KEY,String(slot));metaActivePending=false;}
+      if(metaLabelsPending){win.localStorage.setItem(LABELS_KEY,JSON.stringify(classLabels));metaLabelsPending=false;}
+    }catch{storageOK=false;}
+    metadataDirty=metaActivePending||metaLabelsPending;renderStorage();
+    return storageOK&&!metadataDirty;
+  }
+  function loadProfile(){
+    const memory=sessions.get(slot);
+    if(unsavedSlots.has(slot)&&memory){state=core.restore(memory.draw)||core.fresh();extra=cc.restore(memory.extra);return;}
+    try{state=core.restore(win.localStorage.getItem(DRAW_KEY))||core.fresh();extra=cc.restore(win.localStorage.getItem(EXTRA_KEY));storageOK=true;}
+    catch{storageOK=false;state=core.restore(memory?.draw||null)||core.fresh();extra=cc.restore(memory?.extra||null);}
+  }
+  function retrySave(){
+    if(busy||projecting)return;
+    for(const i of [...unsavedSlots])if(i!==slot&&sessions.has(i))writeProfile(i,sessions.get(i));
+    persist();renderStorage();
+    say(unsavedSlots.size||metadataDirty?'まだ保存できないデータがあります。空き容量・ブラウザ設定を確認してください。':'すべての未保存データを端末に保存しました。');
   }
   const reduced=()=>Boolean(win.matchMedia&&win.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const sleep=ms=>new Promise(resolve=>win.setTimeout(resolve,ms));
@@ -598,9 +645,9 @@ function bootClassroom(core,cc,doc,win){
     if(busy||projecting||i===slot)return;
     if(!win.confirm('「'+classLabels[i-1]+'」に切り替えますか？ 名簿・個別条件は消去します。番号の結果は学級別に保持されます。'))return;
     persist();slot=i;({draw:DRAW_KEY,extra:EXTRA_KEY}=util.keys(slot));
-    state=core.restore(storageRead(DRAW_KEY))||core.fresh();extra=cc.restore(storageRead(EXTRA_KEY));
+    loadProfile();
     names={};showNames=false;rosterGeneration++;$('roster-input').value='';clearPrivateRules();closeResult();clearPrint();editing=false;
-    resetViewSettings();persist();render();say(classLabels[slot-1]+'に切り替えました。');
+    resetViewSettings();persist({active:true});render();say(classLabels[slot-1]+'に切り替えました。'+(unsavedSlots.size?' 未保存データはこの画面内に保持しています。':''));
   }
   function rotationState(){return rotationAbsent===null?state:{...state,excluded:rotationAbsent};}
   function renderRotation(){
@@ -721,7 +768,7 @@ function bootClassroom(core,cc,doc,win){
     try{const osc=audio.createOscillator(),gain=audio.createGain(),t=audio.currentTime+offset;osc.type='triangle';osc.frequency.value=freq;gain.gain.setValueAtTime(.0001,t);gain.gain.exponentialRampToValueAtTime(.065,t+.012);gain.gain.exponentialRampToValueAtTime(.0001,t+duration);osc.connect(gain);gain.connect(audio.destination);osc.start(t);osc.stop(t+duration+.02);}catch{}
   }
   function lock(value){
-    busy=value;
+    busy=value;$('save-retry').disabled=value||projecting;
     modeButtons.forEach(({b})=>b.disabled=value);
     Array.from($('class-slots').children).forEach(b=>b.disabled=value||projecting);$('class-name-save').disabled=value||projecting;$('class-label').disabled=value||projecting;
     $('stage').classList.toggle('rolling',value);
@@ -897,7 +944,7 @@ function bootClassroom(core,cc,doc,win){
     $('draw-options').hidden=mode!=='draw';
     $('draw-legend').hidden=mode!=='draw';
     renderDraw();renderShared();renderGroups();renderSeats();renderBingo();renderRotation();renderCards();renderClasses();lock(busy);$('project').disabled=busy;
-    $('storage').textContent=storageOK?'番号・設定を自動保存':'保存できません · この画面内のみ';
+    renderStorage();
   }
   function setBatch(n){
     if(busy)return;
@@ -1040,10 +1087,11 @@ function bootClassroom(core,cc,doc,win){
   $('bingo-undo').addEventListener('click',()=>{if(!extra.bingo.history.length||!win.confirm('直前のビンゴ番号を取り消しますか？'))return;extra={...extra,bingo:core.undo(extra.bingo)};persist();renderBingo();say('ビンゴの直前の番号を戻しました。');});
   $('bingo-reset').addEventListener('click',()=>{if(!extra.bingo.history.length||!win.confirm('ビンゴの履歴だけをリセットしますか？'))return;extra={...extra,bingo:core.reset(extra.bingo)};persist();renderBingo();say('ビンゴをリセットしました。');});
   $('bingo-export').addEventListener('click',()=>{if(extra.bingo.history.length)download([['抽選順','ビンゴ番号'],...extra.bingo.history.map((n,i)=>[i+1,cc.bingoLabel(n)])],'gorilla-bingo');});
+  $('save-retry').addEventListener('click',retrySave);
   $('class-name-save').addEventListener('click',()=>{
     if(projecting||busy)return;const name=util.label($('class-label').value,null);
     if(!name){say('学級名を1〜24文字で入力してください。');return;}
-    classLabels[slot-1]=name;persist();renderClasses();say('学級名を設定しました。');
+    classLabels[slot-1]=name;persist({labels:true});renderClasses();say('学級名を設定しました。');
   });
   $('rotation-count').addEventListener('change',()=>{rotationCount=Number($('rotation-count').value);renderRotation();});
   $('rotation-absence-reset').addEventListener('click',()=>{if(busy||projecting)return;rotationAbsent=null;renderRotation();say('共通の欠席設定に戻しました。');});
@@ -1081,9 +1129,15 @@ function bootClassroom(core,cc,doc,win){
   function clearPrivateRules(){pairs=[];locks=[];rotationAbsent=null;seatUndo=null;selectedSeat=null;dragSeat=null;for(const id of ['pair-a','pair-b','lock-n','lock-row','lock-col'])$(id).value='';}
   win.addEventListener('pagehide',()=>{names={};showNames=false;rosterGeneration++;clearPrivateRules();clearPrint();$('roster-input').value='';closeResult();render();});
   // Best-effort sync from another tab; not an exclusive cross-tab lock.
-  win.addEventListener('storage',e=>{if((e.key===DRAW_KEY||e.key===EXTRA_KEY)&&!busy){state=core.restore(storageRead(DRAW_KEY))||core.fresh();extra=cc.restore(storageRead(EXTRA_KEY));names={};showNames=false;rosterGeneration++;clearPrivateRules();clearPrint();$('roster-input').value='';closeResult();resetViewSettings();render();say('別のタブの保存内容を読み込みました。名簿・個別条件は消去しました。');}});
+  win.addEventListener('storage',e=>{
+    if(e.key===LABELS_KEY&&!metaLabelsPending){classLabels=util.restoreLabels(storageRead(LABELS_KEY));renderClasses();return;}
+    if((e.key===DRAW_KEY||e.key===EXTRA_KEY)&&!busy&&!unsavedSlots.has(slot)){
+      loadProfile();names={};showNames=false;rosterGeneration++;clearPrivateRules();clearPrint();$('roster-input').value='';closeResult();resetViewSettings();render();say('別のタブの保存内容を読み込みました。名簿・個別条件は消去しました。');
+    }
+  });
+  win.addEventListener('beforeunload',e=>{if(unsavedSlots.size||metadataDirty){e.preventDefault();e.returnValue='';}});
   rotationCount=Math.min(2,cc.eligible(state).length);cardCount=extra.cards?.length||state.total;
-  persist();render();
+  persist({active:true,labels:!rawLabels});render();
   if(raw&&!core.restore(raw))say('以前の番号抽選データを読み込めなかったため、新しい状態で開始しました。');
 }
 const drawCore=createDrawCore();
