@@ -125,7 +125,7 @@ input[type=number]{width:82px;min-width:0;min-height:44px;border:1px solid var(-
 </section>
 </aside>
 </div>
-<noscript>このツールにはJavaScriptが必要です。</noscript><footer>GORILLA DRAW · v3.0.0 · 番号・設定は端末内、氏名はメモリーのみ</footer>
+<noscript>このツールにはJavaScriptが必要です。</noscript><footer>GORILLA DRAW · v3.0.1 · 番号・設定は端末内、氏名はメモリーのみ</footer>
 </main>
 <dialog id="result" aria-labelledby="result-heading" aria-describedby="result-caption">
 <div class="result-inner"><h2 id="result-heading">DRAW RESULT</h2><div id="result-number"></div><p id="result-person"></p><div id="result-batch" class="result-batch" hidden></div><p id="result-caption"></p><p class="muted">直近の抽選番号（古い順）</p><p id="result-recent"></p><div class="result-actions"><button id="next" class="primary" type="button">次を引く</button><button id="result-back" type="button">一覧へ戻る</button></div></div>
@@ -313,7 +313,9 @@ function bootClassroom(core,cc,doc,win){
   state=core.restore(raw)||core.fresh();
   extra=cc.restore(storageRead(EXTRA_KEY));
   if(extra.groups){groupMode=extra.groups.mode;groupValue=extra.groups.value;}
+  else groupValue=Math.min(6,cc.eligible(state).length);
   if(extra.seats){seatRows=extra.seats.rows;seatCols=extra.seats.cols;}
+  else if(cc.eligible(state).length>36){seatCols=Math.ceil(Math.sqrt(cc.eligible(state).length));seatRows=Math.ceil(cc.eligible(state).length/seatCols);}
   const dialog=$('result'),fill=buf=>win.crypto.getRandomValues(buf);
   const say=message=>{$('notice').textContent=message;};
   function persist(){
@@ -539,11 +541,12 @@ function bootClassroom(core,cc,doc,win){
       busy=false;render();say(result.numbers.length+'人の抽選が完了しました。残り'+core.candidates(state).length+'人。');tone(392,.22);tone(523,.23,.1);tone(784,.32,.22);reveal(result.numbers);
     }
   }
-  function closeResult(){if(dialog.open)dialog.close();}
+  function clearResultNames(){ $('result-person').textContent='';$('result-batch').replaceChildren(); }
+  function closeResult(){clearResultNames();if(dialog.open)dialog.close();}
   $('draw').addEventListener('click',start);
   $('next').addEventListener('click',()=>{if(busy)return;closeResult();start();});
   $('result-back').addEventListener('click',closeResult);
-  dialog.addEventListener('close',()=>{if(!busy&&mode==='draw'){if(!$('draw').disabled)$('draw').focus();else $('export').focus();}});
+  dialog.addEventListener('close',()=>{if(!dialog.open)clearResultNames();if(!dialog.open&&!busy&&mode==='draw'){if(!$('draw').disabled)$('draw').focus();else $('export').focus();}});
   $('batch-count').addEventListener('change',()=>setBatch(Number($('batch-count').value)));
   $('batch-all').addEventListener('click',()=>setBatch(core.candidates(state).length));
   $('apply').addEventListener('click',()=>changeTotal(Number($('total').value)));
@@ -578,7 +581,7 @@ function bootClassroom(core,cc,doc,win){
   });
   $('roster-show').addEventListener('click',()=>{if(busy||!Object.keys(names).length)return;showNames=!showNames;render();say(showNames?'氏名を表示中です。投影・画面共有に注意してください。':'氏名を非表示にしました。');});
   $('roster-clear').addEventListener('click',()=>{if(busy||!win.confirm('この画面の名簿を消しますか？ 番号の結果は残ります。'))return;names={};showNames=false;$('roster-input').value='';render();say('名簿を消去しました。');});
-  $('group-value').addEventListener('input',()=>{const v=Number($('group-value').value);groupValue=v;renderGroups();});
+  $('group-value').addEventListener('change',()=>{const v=Number($('group-value').value);groupValue=v;renderGroups();});
   $('group-make').addEventListener('click',()=>{
     if(busy||mode!=='groups')return;
     if(extra.groups&&!win.confirm('班分けの結果を新しい結果に置き換えますか？'))return;
@@ -609,9 +612,9 @@ function bootClassroom(core,cc,doc,win){
   }
   doc.addEventListener('keydown',e=>{if(e.code==='Space'&&!e.repeat&&!dialog.open&&!busy&&(e.target===doc.body||e.target===doc.documentElement)){if(mode==='draw'){e.preventDefault();start();}else if(mode==='bingo'){e.preventDefault();$('bingo-draw').click();}}});
   // Protect children’s names: no storage, export, logging, network or interpolation into HTML.
-  win.addEventListener('pagehide',()=>{names={};showNames=false;$('roster-input').value='';if(dialog.open)dialog.close();render();});
-  // Sync with storage updates from a second tab; prevent stale-tab accidental writes.
-  win.addEventListener('storage',e=>{if((e.key===DRAW_KEY||e.key===EXTRA_KEY)&&!busy){state=core.restore(storageRead(DRAW_KEY))||core.fresh();extra=cc.restore(storageRead(EXTRA_KEY));names={};showNames=false;$('roster-input').value='';if(dialog.open)dialog.close();render();say('別のタブの保存内容を読み込みました。名簿は消去しました。');}});
+  win.addEventListener('pagehide',()=>{names={};showNames=false;$('roster-input').value='';closeResult();render();});
+  // Best-effort sync from another tab; not an exclusive cross-tab lock.
+  win.addEventListener('storage',e=>{if((e.key===DRAW_KEY||e.key===EXTRA_KEY)&&!busy){state=core.restore(storageRead(DRAW_KEY))||core.fresh();extra=cc.restore(storageRead(EXTRA_KEY));names={};showNames=false;$('roster-input').value='';closeResult();render();say('別のタブの保存内容を読み込みました。名簿は消去しました。');}});
   persist();render();
   if(raw&&!core.restore(raw))say('以前の番号抽選データを読み込めなかったため、新しい状態で開始しました。');
 }

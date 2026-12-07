@@ -98,7 +98,7 @@ async function integrationTests(core,cc,ids,boot){
   await m['batch-presets'].children[2].click();await m.draw.click();
   ok(m.result.open&&state().history.length===4&&m['result-batch'].children.length===3,'batch dialog');
   ok(!state().history.includes(3)&&new Set(state().history).size===4,'batch excludes absence');
-  await m['result-back'].click();await m.undo.click();ok(state().history.length===3,'undo only one');
+  await m['result-back'].click();ok(m['result-batch'].children.length===0&&m['result-person'].textContent==='','closed dialog clears names and cards');await m.undo.click();ok(state().history.length===3,'undo only one');
   await m['modes'].children[1].click();ok(!m['view-groups'].hidden&&m['view-draw'].hidden,'group mode');
   await m['group-make'].click();ok(extra().groups.groups.length===6&&extra().groups.groups.flat().length===34,'group render');
   const preserved=state().history.slice();
@@ -122,6 +122,8 @@ async function integrationTests(core,cc,ids,boot){
   await second.map['modes'].children[0].click();await second.map['batch-all'].click();await second.map.draw.click();
   ok(second.map.result.open&&second.map.next.hidden&&second.map['result-batch'].children.length===33,'all remaining batch and final');
   await second.map['result-back'].click();ok(second.map.draw.disabled&&JSON.parse(second.data['gorilla-draw:v2']).history.length===33,'final result retained');
+  const tiny=fakeDOM(ids,{'gorilla-draw:v2':JSON.stringify(core.fresh(2))});boot(core,cc,tiny.doc,tiny.win);await tiny.map.modes.children[1].click();ok(!tiny.map['group-make'].disabled&&tiny.map['group-value'].value===2,'small roster default group count');
+  const big=fakeDOM(ids,{'gorilla-draw:v2':JSON.stringify(core.fresh(100))});boot(core,cc,big.doc,big.win);await big.map.modes.children[2].click();ok(!big.map['seat-make'].disabled&&big.map['seat-rows'].value===10&&big.map['seat-cols'].value===10,'large roster default seats');
   return checks;
 }
 (async()=>{console.log(classroomTests(draw,cc)+' classroom core assertions passed');console.log(await integrationTests(draw,cc,ids,boot)+' simulated UI assertions passed');})().catch(e=>{console.error(e);process.exitCode=1;});
