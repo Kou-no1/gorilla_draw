@@ -52,13 +52,24 @@ input[type=number]{width:82px;min-width:0;min-height:44px;border:1px solid var(-
 @media(max-width:760px){.modes{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-bottom:12px}.mode-button{min-height:74px;padding:9px 12px}.mode-button strong{font-size:16px}.mode-view{display:grid;gap:12px;order:0}.right:not([hidden]){display:grid;order:1;gap:12px}.right .panel{order:initial}.layout{gap:12px}.batch-custom{flex-wrap:wrap}.assignment-title h2{font-size:20px}.bingo-cell{min-height:30px}.result-batch{max-height:38vh}.result-actions{margin-top:7px}}
 @media print{body{color:#111;background:#fff!important}body::before,.modes,.top-tools,.right,footer,.notice,button,input,.setting-block,.assignment-preview,.top .tag{display:none!important}.wrap{width:100%;padding:0}.layout,.left,.mode-view:not([hidden]){display:block!important}.panel,.group-card,.seat-card,.person{background:#fff!important;color:#111!important;box-shadow:none;border:1px solid #999;break-inside:avoid}.group-card h3,.person strong,.seat-card strong,.seat-card small,.muted,.person-name{color:#111!important}.seat-grid{min-width:0!important;gap:3px}.seat-card{min-width:0}.seat-scroll{overflow:visible}.group-results{grid-template-columns:repeat(3,minmax(0,1fr))}.blackboard{background:#eee;color:#111}}
 
+
+.private-rules{margin:16px 0;border:1px solid var(--border);border-radius:12px;padding:0 12px 12px;background:#151410}
+.private-rules summary{cursor:pointer;font-weight:750;color:var(--gold);padding:12px 0;min-height:44px}.private-rules:not([open]){padding-bottom:0}
+.rule-input{margin:12px 0;gap:7px}.rule-input input{width:66px}.rule-input label{font-size:12px;color:var(--muted)}.rule-list{display:grid;gap:6px;max-height:190px;overflow:auto;margin:8px 0}
+.rule-row{display:flex;justify-content:space-between;align-items:center;border:1px solid var(--border);border-radius:8px;padding:3px 6px 3px 10px;gap:8px;font-size:13px}.rule-delete{font-size:12px;min-height:44px;padding:4px 12px}
+.role-controls,.seat-edit-controls{margin:12px 0}.role-label{display:block;color:#17120a;background:var(--gold);padding:2px 6px;border-radius:4px;font-size:11px;font-weight:800;margin-top:4px;white-space:nowrap}
+.seat-card{cursor:grab;touch-action:manipulation}.seat-card:active{cursor:grabbing}.seat-card:disabled{opacity:1;cursor:default}.seat-card.fixed{border:2px solid #e0bb6c;cursor:default}.seat-card.fixed .fixed-label{color:#f2c45f;font-size:11px;font-weight:800}.seat-card.selected-seat[aria-pressed=true]{background:#f2c45f;color:#16130d;outline:2px solid #fff1b6;outline-offset:2px}.seat-card.selected-seat strong,.seat-card.selected-seat small{color:#17120a}
+[data-project=on] .teacher-controls,[data-project=on] .private-rules,[data-project=on] .role-controls,[data-project=on] .seat-edit-controls,[data-project=on] #notice,[data-project=on] #storage,[data-project=on] .batch-controls,[data-project=on] .action-row,[data-project=on] #export,[data-project=on] #group-export,[data-project=on] #seat-export,[data-project=on] #bingo-export{display:none!important}
+[data-project=on] .layout .left{max-width:1120px;width:100%;margin:auto}[data-project=on] .drum{width:clamp(170px,32vw,290px)}[data-project=on] .current{font-size:clamp(85px,15vw,165px)}[data-project=on] .group-results{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}[data-project=on] .person strong,[data-project=on] .seat-card strong{font-size:clamp(23px,3vw,39px)}[data-project=on] .seat-card:disabled{opacity:1}
+@media(max-width:420px){.rule-input input{width:60px}.rule-input label{font-size:11px}[data-project=on] .group-results{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}}
+@media print{.private-rules,.role-controls,.seat-edit-controls,.teacher-controls{display:none!important}.seat-card.fixed{border:1px solid #999!important}.fixed-label{display:none!important}.role-label{background:none!important;color:#111!important;border:1px solid #bbb}}
 </style>
 </head>
 <body>
 <main class="wrap">
 <header class="top">
 <div><h1 class="brand">GORILLA DRAW</h1><p class="tag">運命をひらく · 教室のランダムツール</p></div>
-<div class="top-tools"><span id="storage"></span><button id="theme" type="button">シンプル表示</button><button type="button" id="fullscreen">全画面</button></div>
+<div class="top-tools"><span id="storage"></span><button id="theme" type="button">シンプル表示</button><button id="project" type="button" aria-pressed="false">教室投影</button><button type="button" id="fullscreen">全画面</button></div>
 </header>
 <nav class="modes" id="modes" aria-label="モードを選ぶ"></nav>
 <p id="notice" class="notice" role="status" aria-live="polite" style="margin:0 2px 10px"></p>
@@ -82,23 +93,25 @@ input[type=number]{width:82px;min-width:0;min-height:44px;border:1px solid var(-
 </section>
 </div>
 <div id="view-groups" class="mode-view" hidden>
-<section class="panel">
+<section class="panel teacher-controls">
 <p class="eyebrow">TEAM MAKER</p><div class="assignment-title"><h2>ランダム班分け</h2></div>
 <p class="muted">欠席者を除いた全員を、人数差が最大1人になるように分けます。番号抽選の履歴には影響しません。</p>
 <div class="setting-block"><p class="setting-label">決め方</p><div class="row" id="group-modes"></div></div>
 <div class="setting-block"><p class="setting-label">数を選ぶ</p><div class="row" id="group-presets"></div><div class="total-entry"><label for="group-value">自由設定</label><input id="group-value" type="number" min="1" max="100" step="1" inputmode="numeric" value="6"></div></div>
+<details class="private-rules"><summary>先生用：同じ班にしない組み合わせ</summary><p class="muted">この画面内だけの設定です。別の班にする2つの番号を入力してください。欠席番号は自動的に適用外になります。</p><div class="row rule-input"><label for="pair-a">番号A</label><input id="pair-a" type="number" min="1" max="100" inputmode="numeric" autocomplete="off"><label for="pair-b">番号B</label><input id="pair-b" type="number" min="1" max="100" inputmode="numeric" autocomplete="off"><button id="pair-add" type="button">追加</button></div><p id="pair-count" class="muted"></p><div id="pair-list" class="rule-list"></div><button id="pair-clear" type="button">条件をすべて解除</button></details>
 <div class="assignment-preview" id="group-preview"></div><button id="group-make" class="primary assignment-action" type="button">班分けする</button>
 </section>
-<section class="panel"><div class="row spread"><h2>班分け結果</h2><button id="group-export" type="button">番号CSV</button></div><p class="muted" id="group-result-note"></p><div id="group-results" class="group-results"></div></section>
+<section class="panel"><div class="row spread"><h2>班分け結果</h2><button id="group-export" type="button">番号CSV</button></div><p class="muted" id="group-result-note"></p><div class="role-controls"><div class="row"><button id="role-make" type="button">班内の役割を抽選</button><button id="role-clear" type="button">役割を解除</button></div><p class="muted" id="role-note"></p></div><div id="group-results" class="group-results"></div></section>
 </div>
 <div id="view-seats" class="mode-view" hidden>
-<section class="panel">
+<section class="panel teacher-controls">
 <p class="eyebrow">SEAT MAKER</p><div class="assignment-title"><h2>ランダム座席決め</h2></div>
-<p class="muted">欠席者を除いて配置します。余った席は最後の行から空席になります。</p>
+<p class="muted">欠席者を除いて配置します。固定席を優先し、残りの席をランダムに配置します。固定席以外の空席は後ろ側になります。</p>
 <div class="setting-block"><div class="row"><label for="seat-rows">前後の行</label><input id="seat-rows" type="number" min="1" max="10" value="6" inputmode="numeric"><label for="seat-cols">左右の列</label><input id="seat-cols" type="number" min="1" max="10" value="6" inputmode="numeric"></div><button id="seat-auto" type="button" style="margin-top:10px">人数に合わせる</button></div>
+<details class="private-rules"><summary>先生用：固定席の設定</summary><p class="muted">番号と行・列を指定。同じ番号は設定し直せます。欠席者は適用外。設定はこの画面内だけに保持します。</p><div class="row rule-input"><label for="lock-n">番号</label><input id="lock-n" type="number" min="1" max="100" inputmode="numeric" autocomplete="off"><label for="lock-row">行</label><input id="lock-row" type="number" min="1" max="10" inputmode="numeric" autocomplete="off"><label for="lock-col">列</label><input id="lock-col" type="number" min="1" max="10" inputmode="numeric" autocomplete="off"><button id="lock-add" type="button">固定</button></div><p id="lock-count" class="muted"></p><div id="lock-list" class="rule-list"></div><button id="lock-clear" type="button">固定をすべて解除</button></details>
 <div id="seat-preview" class="assignment-preview"></div><button id="seat-make" class="primary assignment-action" type="button">座席を決める</button>
 </section>
-<section class="panel"><div class="row spread"><h2>座席表</h2><button id="seat-export" type="button">番号CSV</button></div><p class="muted" id="seat-result-note"></p><div id="seat-board" class="seat-board" hidden><div class="blackboard">黒板</div><div class="seat-scroll"><div id="seat-results" class="seat-grid"></div></div></div></section>
+<section class="panel"><div class="row spread"><h2>座席表</h2><button id="seat-export" type="button">番号CSV</button></div><p class="muted" id="seat-result-note"></p><div class="seat-edit-controls"><p class="muted" id="seat-edit-note"></p><button id="seat-undo-swap" type="button">入れ替えを取り消す</button></div><div id="seat-board" class="seat-board" hidden><div class="blackboard">黒板</div><div class="seat-scroll"><div id="seat-results" class="seat-grid"></div></div></div></section>
 </div>
 <div id="view-bingo" class="mode-view" hidden>
 <section class="panel bingo-hero"><p class="eyebrow">GORILLA BINGO · 75 BALLS</p><div id="bingo-last">—</div><p class="bingo-summary">残り <strong id="bingo-remaining">75</strong> / 75 · 抽選済み <strong id="bingo-drawn">0</strong></p><button id="bingo-draw" class="primary" type="button">次の番号を引く</button><p class="muted">ビンゴ専用の抽選。通常の番号抽選とは独立しています。</p></section>
@@ -125,7 +138,7 @@ input[type=number]{width:82px;min-width:0;min-height:44px;border:1px solid var(-
 </section>
 </aside>
 </div>
-<noscript>このツールにはJavaScriptが必要です。</noscript><footer>GORILLA DRAW · v3.0.1 · 番号・設定は端末内、氏名はメモリーのみ</footer>
+<noscript>このツールにはJavaScriptが必要です。</noscript><footer>GORILLA DRAW · v3.1.0 · 番号・結果は端末内、氏名・個別条件はメモリーのみ</footer>
 </main>
 <dialog id="result" aria-labelledby="result-heading" aria-describedby="result-caption">
 <div class="result-inner"><h2 id="result-heading">DRAW RESULT</h2><div id="result-number"></div><p id="result-person"></p><div id="result-batch" class="result-batch" hidden></div><p id="result-caption"></p><p class="muted">直近の抽選番号（古い順）</p><p id="result-recent"></p><div class="result-actions"><button id="next" class="primary" type="button">次を引く</button><button id="result-back" type="button">一覧へ戻る</button></div></div>
@@ -228,6 +241,7 @@ function createClassroomCore(drawCore){
     const count=v.mode==='count'?v.value:Math.ceil(expected.length/v.value);
     const sizes=v.groups.map(g=>g.length);
     if(v.groups.length!==count||Math.max(...sizes)-Math.min(...sizes)>1||!sameRoster(v.groups.flat(),expected))return null;
+    if(Object.prototype.hasOwnProperty.call(v,'roles')&&!(Array.isArray(v.roles)&&v.roles.length===v.groups.length&&v.roles.every((r,i)=>Array.isArray(r)&&r.length===Math.min(4,v.groups[i].length)&&new Set(r).size===r.length&&r.every(n=>v.groups[i].includes(n))))){const {roles,...clean}=v;return clean;}
     return v;
   }
   function validSeats(v){
@@ -300,6 +314,109 @@ function createClassroomCore(drawCore){
   }
   return {eligible,signature,shuffle,drawMany,groups,seats,validGroups,validSeats,fresh,restore,bingoLabel,parseCSV,parseRoster,csv,assignmentRows};
 }
+function createTeacherCore(core,cc){
+  const int=(n,a,b)=>Number.isInteger(n)&&n>=a&&n<=b;
+  const ROLES=['班長','記録','時間','用具'];
+  const MAX_PAIRS=100;
+  function pairAdd(pairs,a,b,total){
+    if(!int(a,1,total)||!int(b,1,total)||a===b)return null;
+    const p=[Math.min(a,b),Math.max(a,b)];
+    if(pairs.some(x=>x[0]===p[0]&&x[1]===p[1])||pairs.length>=MAX_PAIRS)return null;
+    return [...pairs,p];
+  }
+  function groupFits(g,pairs){
+    return Boolean(g)&&pairs.every(([a,b])=>!g.groups.some(x=>x.includes(a)&&x.includes(b)));
+  }
+  // Randomize ties and available capacities, then search with MRV and forward checks.
+  // Bounded search: a limit is never reported as proof of infeasibility.
+  function constrainedGroups(s,mode,value,pairs,fill,limit=20000){
+    const roster=cc.eligible(s);
+    if(!['count','size'].includes(mode)||!int(value,1,100))return {status:'invalid'};
+    const k=mode==='count'?value:Math.ceil(roster.length/value);
+    if(k<1||k>roster.length)return {status:'invalid'};
+    const set=new Set(roster),active=pairs.filter(([a,b])=>set.has(a)&&set.has(b));
+    if(!active.length)return {status:'ok',result:cc.groups(s,mode,value,fill)};
+    if(k===1)return {status:'impossible'};
+    const adj=new Map(roster.map(n=>[n,new Set()]));
+    for(const [a,b] of active){adj.get(a).add(b);adj.get(b).add(a);}
+    const cap=cc.shuffle(Array.from({length:k},(_,i)=>Math.floor(roster.length/k)+(i<roster.length%k?1:0)),fill);
+    const groups=Array.from({length:k},()=>[]),order=cc.shuffle(roster,fill),remaining=new Set(order);
+    const groupOrder=cc.shuffle(Array.from({length:k},(_,i)=>i),fill);
+    let visits=0,cutoff=false;
+    const options=n=>groupOrder.filter(i=>groups[i].length<cap[i]&&!groups[i].some(m=>adj.get(n).has(m)));
+    function search(){
+      if(!remaining.size)return true;
+      if(++visits>limit){cutoff=true;return false;}
+      let chosen=null,choices=null,degree=-1;
+      for(const n of remaining){
+        const avail=options(n),d=adj.get(n).size;
+        if(!avail.length)return false;
+        if(choices===null||avail.length<choices.length||(avail.length===choices.length&&d>degree)){chosen=n;choices=avail;degree=d;}
+      }
+      remaining.delete(chosen);
+      const emptySizes=new Set();
+      for(const i of choices){
+        if(!groups[i].length){if(emptySizes.has(cap[i]))continue;emptySizes.add(cap[i]);}
+        groups[i].push(chosen);
+        if(search())return true;
+        groups[i].pop();
+        if(cutoff)break;
+      }
+      remaining.add(chosen);
+      return false;
+    }
+    if(!search())return {status:cutoff?'limit':'impossible'};
+    const result={signature:cc.signature(s),mode,value,groups};
+    return cc.validGroups(result)&&groupFits(result,active)?{status:'ok',result}:{status:'invalid'};
+  }
+  function addLock(locks,n,row,col,total,rows,cols){
+    if(!int(n,1,total)||!int(row,1,rows)||!int(col,1,cols))return null;
+    if(locks.some(l=>l.n!==n&&l.row===row&&l.col===col))return null;
+    return [...locks.filter(l=>l.n!==n),{n,row,col}].sort((a,b)=>a.n-b.n);
+  }
+  function activeLocks(s,locks){const set=new Set(cc.eligible(s));return locks.filter(l=>set.has(l.n));}
+  function checkLocks(s,rows,cols,locks){
+    const active=activeLocks(s,locks);
+    if(active.some(l=>!int(l.row,1,rows)||!int(l.col,1,cols)))return 'outside';
+    if(new Set(active.map(l=>l.n)).size!==active.length||new Set(active.map(l=>l.row+','+l.col)).size!==active.length)return 'conflict';
+    return 'ok';
+  }
+  function lockedSeats(s,rows,cols,locks,fill){
+    const roster=cc.eligible(s);
+    if(!int(rows,1,10)||!int(cols,1,10)||rows*cols<roster.length)return null;
+    if(checkLocks(s,rows,cols,locks)!=='ok')return null;
+    const active=activeLocks(s,locks),fixed=new Set(active.map(l=>l.n));
+    const cells=Array(rows*cols).fill(null);
+    for(const l of active)cells[(l.row-1)*cols+l.col-1]=l.n;
+    const pool=cc.shuffle(roster.filter(n=>!fixed.has(n)),fill);
+    let p=0;
+    for(let i=0;i<cells.length&&p<pool.length;i++)if(cells[i]===null)cells[i]=pool[p++];
+    const result={signature:cc.signature(s),rows,cols,cells};
+    return cc.validSeats(result)?result:null;
+  }
+  function seatFits(s,result,locks){
+    return Boolean(result)&&checkLocks(s,result.rows,result.cols,locks)==='ok'&&activeLocks(s,locks).every(l=>result.cells[(l.row-1)*result.cols+l.col-1]===l.n);
+  }
+  function swapSeats(s,result,locks,a,b){
+    if(!cc.validSeats(result)||result.signature!==cc.signature(s)||!seatFits(s,result,locks)||!int(a,0,result.cells.length-1)||!int(b,0,result.cells.length-1)||a===b)return null;
+    const fixed=new Set(activeLocks(s,locks).map(l=>(l.row-1)*result.cols+l.col-1));
+    if(fixed.has(a)||fixed.has(b)||(result.cells[a]===null&&result.cells[b]===null))return null;
+    const cells=[...result.cells];[cells[a],cells[b]]=[cells[b],cells[a]];
+    return {...result,cells};
+  }
+  function validRoles(result){
+    return Boolean(result&&Array.isArray(result.roles)&&result.roles.length===result.groups.length&&result.roles.every((r,i)=>Array.isArray(r)&&r.length===Math.min(ROLES.length,result.groups[i].length)&&new Set(r).size===r.length&&r.every(n=>result.groups[i].includes(n))));
+  }
+  function assignRoles(result,fill){
+    if(!cc.validGroups(result))return null;
+    return {...result,roles:result.groups.map(g=>cc.shuffle(g,fill).slice(0,ROLES.length))};
+  }
+  function roleRows(result){
+    if(!validRoles(result))return cc.assignmentRows(result,'groups');
+    return [['班','番号','役割'],...result.groups.flatMap((g,i)=>g.map(n=>[i+1,n,ROLES[result.roles[i].indexOf(n)]||'']))];
+  }
+  return {ROLES,MAX_PAIRS,pairAdd,groupFits,constrainedGroups,addLock,activeLocks,checkLocks,lockedSeats,seatFits,swapSeats,validRoles,assignRoles,roleRows};
+}
 </script>
 <script id="draw-ui">
 function bootClassroom(core,cc,doc,win){
@@ -308,6 +425,8 @@ function bootClassroom(core,cc,doc,win){
   const DRAW_KEY='gorilla-draw:v2', EXTRA_KEY='gorilla-draw:classroom:v1';
   let state,extra,busy=false,editing=false,audio=null,mode='draw',batch=1,names={},showNames=false;
   let groupMode='count',groupValue=6,seatRows=6,seatCols=6,storageOK=true;
+  const teacher=createTeacherCore(core,cc);
+  let pairs=[],locks=[],selectedSeat=null,dragSeat=null,seatUndo=null,projecting=false;
   const storageRead=key=>{try{return win.localStorage.getItem(key);}catch{storageOK=false;return null;}};
   const raw=storageRead(DRAW_KEY);
   state=core.restore(raw)||core.fresh();
@@ -357,14 +476,14 @@ function bootClassroom(core,cc,doc,win){
   const groupPresets=[2,3,4,5,6,8].map(n=>{const b=btn(String(n),()=>{groupValue=n;renderGroups();});$('group-presets').append(b);return {n,b};});
   function setMode(next){
     if(busy)return;
-    mode=next;editing=false;render();
+    mode=next;editing=false;selectedSeat=null;dragSeat=null;render();
   }
   function changeTotal(n){
     if(busy)return;
     if(!core.isTotal(n)){say('人数は1〜100の整数で設定してください。');$('total').value=state.total;return;}
     if(n===state.total){$('total').value=n;return;}
-    if((state.history.length||state.excluded.length||Object.keys(names).length||extra.groups||extra.seats)&&!win.confirm('人数を変更すると番号抽選の履歴・除外設定・名簿・班分け・座席結果が消えます。変更しますか？')){$('total').value=state.total;return;}
-    state=core.resize(state,n);names={};showNames=false;$('roster-input').value='';extra={...extra,groups:null,seats:null};editing=false;batch=1;groupValue=Math.min(6,n);seatRows=Math.min(10,Math.max(1,Math.ceil(n/Math.min(10,Math.ceil(Math.sqrt(n))))));seatCols=Math.min(10,Math.ceil(n/seatRows));persist();render();say('1〜'+n+'の番号に変更しました。ビンゴの履歴は保持します。');
+    if((state.history.length||state.excluded.length||Object.keys(names).length||extra.groups||extra.seats||pairs.length||locks.length)&&!win.confirm('人数を変更すると番号抽選の履歴・除外設定・名簿・班分け・座席結果・個別条件が消えます。変更しますか？')){$('total').value=state.total;return;}
+    state=core.resize(state,n);names={};showNames=false;$('roster-input').value='';extra={...extra,groups:null,seats:null};pairs=[];locks=[];selectedSeat=null;dragSeat=null;seatUndo=null;editing=false;batch=1;groupValue=Math.min(6,n);seatRows=Math.min(10,Math.max(1,Math.ceil(n/Math.min(10,Math.ceil(Math.sqrt(n))))));seatCols=Math.min(10,Math.ceil(n/seatRows));persist();render();say('1〜'+n+'の番号に変更しました。ビンゴの履歴は保持します。');
   }
   function unlockAudio(){
     if(!state.sound)return;
@@ -437,6 +556,28 @@ function bootClassroom(core,cc,doc,win){
     }
   }
   function statusFor(result){return result&&result.signature!==cc.signature(state);}
+  function groupStale(result){return Boolean(result&&(statusFor(result)||!teacher.groupFits(result,pairs)));}
+  function seatStale(result){return Boolean(result&&(statusFor(result)||!teacher.seatFits(state,result,locks)));}
+  function renderPairs(){
+    const list=$('pair-list');list.replaceChildren();
+    $('pair-count').textContent=pairs.length+'組の条件（欠席者の条件は適用外）';
+    $('pair-clear').disabled=!pairs.length||projecting;
+    $('pair-add').disabled=projecting||pairs.length>=teacher.MAX_PAIRS;
+    for(const [a,b] of pairs){
+      const row=el('div','','rule-row');row.append(el('span',a+'番 と '+b+'番'),btn('削除',()=>{if(projecting)return;pairs=pairs.filter(p=>p[0]!==a||p[1]!==b);renderGroups();},'rule-delete'));list.append(row);
+    }
+  }
+  function renderLocks(){
+    const list=$('lock-list');list.replaceChildren();
+    $('lock-count').textContent=locks.length+'件の固定席（欠席者は適用外）';
+    $('lock-clear').disabled=!locks.length||projecting;
+    $('lock-add').disabled=projecting||!Number.isInteger(seatRows)||!Number.isInteger(seatCols)||seatRows<1||seatCols<1||seatRows>10||seatCols>10;
+    for(const l of locks){
+      const row=el('div','','rule-row');
+      row.append(el('span',l.n+'番 → '+l.row+'行 '+l.col+'列'+(state.excluded.includes(l.n)?'（欠席）':'')),btn('削除',()=>{if(projecting)return;locks=locks.filter(x=>x.n!==l.n);selectedSeat=null;seatUndo=null;renderSeats();},'rule-delete'));
+      list.append(row);
+    }
+  }
   function renderGroups(){
     const count=cc.eligible(state).length;
     groupModes.forEach(({id,b})=>pressed(b,id===groupMode));
@@ -446,27 +587,51 @@ function bootClassroom(core,cc,doc,win){
     const n=valid?(groupMode==='count'?groupValue:Math.ceil(count/groupValue)):0;
     $('group-preview').textContent=valid?count+'人 → '+n+'班（'+Math.floor(count/n)+(count%n?'〜'+Math.ceil(count/n):'')+'人ずつ）':'設定できる範囲を入力してください。';
     $('group-make').disabled=!valid;
-    const result=extra.groups,stale=statusFor(result);
-    $('group-result-note').textContent=!result?'まだ班分けしていません。':stale?'以前の結果です。対象者が変わったため再抽選してください。':result.groups.length+'班 · '+result.groups.flat().length+'人';
+    const result=extra.groups,stale=groupStale(result);
+    $('group-result-note').textContent=!result?'まだ班分けしていません。':stale?'以前の結果です。対象者が変わったか条件に合わないため再抽選してください。':result.groups.length+'班 · '+result.groups.flat().length+'人';
     $('group-export').disabled=!result||stale;
+    $('role-make').disabled=!result||stale||projecting;
+    $('role-clear').disabled=!result||!teacher.validRoles(result)||projecting;
+    $('role-note').textContent=teacher.validRoles(result)?'各班の役割を決定済み':'班長・記録・時間・用具を各班で重複なしに抽選できます。';
+    renderPairs();
     $('group-results').replaceChildren();
-    if(result)result.groups.forEach((g,i)=>{
+    if(result&&(!projecting||!stale))result.groups.forEach((g,i)=>{
       const card=el('article','','group-card');const h=el('h3',(i+1)+'班');h.append(el('small',g.length+'人'));card.append(h);
-      const members=el('div','','members');g.forEach(n=>members.append(numberCard(n)));card.append(members);$('group-results').append(card);
+      const members=el('div','','members');g.forEach(n=>{const item=numberCard(n);if(teacher.validRoles(result)){const role=teacher.ROLES[result.roles[i].indexOf(n)];if(role)item.append(el('span',role,'role-label'));}members.append(item);});card.append(members);$('group-results').append(card);
     });
   }
   function renderSeats(){
     const count=cc.eligible(state).length,valid=Number.isInteger(seatRows)&&Number.isInteger(seatCols)&&seatRows>=1&&seatRows<=10&&seatCols>=1&&seatCols<=10&&seatRows*seatCols>=count;
     $('seat-rows').value=seatRows;$('seat-cols').value=seatCols;
     $('seat-preview').textContent=valid?count+'人 / '+(seatRows*seatCols)+'席 · 空席 '+(seatRows*seatCols-count):'対象 '+count+'人に必要な席数を確保してください（各1〜10）。';
-    $('seat-make').disabled=!valid;
-    const result=extra.seats,stale=statusFor(result);
-    $('seat-result-note').textContent=!result?'まだ座席を決めていません。':stale?'以前の座席です。対象者が変わったため再抽選してください。':result.rows+'行 × '+result.cols+'列 · 黒板側が上、画面左が左';
-    $('seat-export').disabled=!result||stale;$('seat-board').hidden=!result;
+    const ruleOK=teacher.checkLocks(state,seatRows,seatCols,locks)==='ok';
+    if(valid&&!ruleOK)$('seat-preview').textContent='固定席が新しい行列の範囲外です。固定席を修正してください。';
+    $('seat-make').disabled=!valid||!ruleOK;
+    renderLocks();
+    const result=extra.seats,stale=seatStale(result);
+    $('seat-result-note').textContent=!result?'まだ座席を決めていません。':stale?'以前の座席です。対象者が変わったか条件に合わないため再抽選してください。':result.rows+'行 × '+result.cols+'列 · 黒板側が上、画面左が左';
+    $('seat-export').disabled=!result||stale;$('seat-board').hidden=!result||(projecting&&stale);
+    $('seat-undo-swap').disabled=!seatUndo||!result||stale||projecting;
+    $('seat-edit-note').textContent=selectedSeat===null?'2つの席を順にタップするか、ドラッグして入れ替え。固定席は移動できません。':'入れ替え先の席を選んでください。もう一度同じ席を押すと解除します。';
     const grid=$('seat-results');grid.replaceChildren();
-    if(result){
+    if(result&&(!projecting||!stale)){
       grid.style.gridTemplateColumns='repeat('+result.cols+',minmax(58px,1fr))';
-      result.cells.forEach((n,i)=>{const card=numberCard(n,'seat-card'+(n===null?' vacant':''));card.prepend(el('small',(Math.floor(i/result.cols)+1)+'-'+(i%result.cols+1)));grid.append(card);});
+      const fixed=new Set(teacher.activeLocks(state,locks).map(l=>(l.row-1)*result.cols+l.col-1));
+      result.cells.forEach((n,i)=>{
+        const locked=!projecting&&fixed.has(i),enabled=!stale&&!projecting&&!locked;
+        const card=btn('',()=>chooseSeat(i),'seat-card'+(n===null?' vacant':'')+(locked?' fixed':'')+(selectedSeat===i?' selected-seat':''));
+        card.append(el('small',(Math.floor(i/result.cols)+1)+'-'+(i%result.cols+1)),el('strong',n===null?'空席':String(n)));
+        if(n!==null&&personName(n))card.append(el('span',personName(n),'person-name'));
+        if(locked)card.append(el('small','固定','fixed-label'));
+        card.setAttribute('aria-label',(Math.floor(i/result.cols)+1)+'行 '+(i%result.cols+1)+'列 '+(n===null?'空席':label(n))+(locked?' 固定':''));
+        pressed(card,selectedSeat===i&&!projecting);
+        card.disabled=!enabled;card.draggable=enabled;
+        card.addEventListener('dragstart',e=>{if(!enabled)return;dragSeat=i;e.dataTransfer?.setData('text/plain',String(i));if(e.dataTransfer)e.dataTransfer.effectAllowed='move';});
+        card.addEventListener('dragover',e=>{if(enabled&&dragSeat!==null){e.preventDefault();if(e.dataTransfer)e.dataTransfer.dropEffect='move';}});
+        card.addEventListener('drop',e=>{e.preventDefault();if(enabled&&dragSeat!==null)doSwap(dragSeat,i);dragSeat=null;});
+        card.addEventListener('dragend',()=>{dragSeat=null;});
+        grid.append(card);
+      });
     }
   }
   function renderBingo(){
@@ -496,11 +661,13 @@ function bootClassroom(core,cc,doc,win){
     $('theme').textContent=extra.theme==='gorilla'?'シンプル表示':'ゴリラ表示';
     modeButtons.forEach(({id,b})=>pressed(b,id===mode));
     for(const id of ['draw','groups','seats','bingo'])$('view-'+id).hidden=mode!==id;
-    $('shared').hidden=mode==='bingo';
-    $('layout').classList.toggle('bingo-mode',mode==='bingo');
+    doc.documentElement.dataset.project=projecting?'on':'off';
+    $('project').textContent=projecting?'投影を終了':'教室投影';pressed($('project'),projecting);
+    $('shared').hidden=mode==='bingo'||projecting;
+    $('layout').classList.toggle('bingo-mode',mode==='bingo'||projecting);
     $('draw-options').hidden=mode!=='draw';
     $('draw-legend').hidden=mode!=='draw';
-    renderDraw();renderShared();renderGroups();renderSeats();renderBingo();lock(busy);
+    renderDraw();renderShared();renderGroups();renderSeats();renderBingo();lock(busy);$('project').disabled=busy;
     $('storage').textContent=storageOK?'番号・設定を自動保存':'保存できません · この画面内のみ';
   }
   function setBatch(n){
@@ -582,21 +749,61 @@ function bootClassroom(core,cc,doc,win){
   $('roster-show').addEventListener('click',()=>{if(busy||!Object.keys(names).length)return;showNames=!showNames;render();say(showNames?'氏名を表示中です。投影・画面共有に注意してください。':'氏名を非表示にしました。');});
   $('roster-clear').addEventListener('click',()=>{if(busy||!win.confirm('この画面の名簿を消しますか？ 番号の結果は残ります。'))return;names={};showNames=false;$('roster-input').value='';render();say('名簿を消去しました。');});
   $('group-value').addEventListener('change',()=>{const v=Number($('group-value').value);groupValue=v;renderGroups();});
-  $('group-make').addEventListener('click',()=>{
-    if(busy||mode!=='groups')return;
-    if(extra.groups&&!win.confirm('班分けの結果を新しい結果に置き換えますか？'))return;
-    try{const result=cc.groups(state,groupMode,groupValue,fill);if(!result){say('班分けの設定を確認してください。');return;}extra={...extra,groups:result};persist();render();say(result.groups.length+'班を作りました。');}catch{say('乱数を取得できません。');}
+  $('pair-add').addEventListener('click',()=>{
+    if(projecting||busy)return;
+    const next=teacher.pairAdd(pairs,Number($('pair-a').value),Number($('pair-b').value),state.total);
+    if(!next){say('異なる有効な番号を指定してください。同じ条件の重複登録はできません（最大100組）。');return;}
+    pairs=next;$('pair-a').value='';$('pair-b').value='';renderGroups();say('班分け条件を追加しました。');
   });
-  $('group-export').addEventListener('click',()=>{if(extra.groups&&!statusFor(extra.groups))download(cc.assignmentRows(extra.groups,'groups'),'gorilla-groups');});
-  $('seat-rows').addEventListener('change',()=>{seatRows=Number($('seat-rows').value);renderSeats();});
-  $('seat-cols').addEventListener('change',()=>{seatCols=Number($('seat-cols').value);renderSeats();});
+  $('pair-clear').addEventListener('click',()=>{if(!projecting&&pairs.length&&win.confirm('班分けの個別条件をすべて解除しますか？')){pairs=[];renderGroups();say('個別条件を解除しました。');}});
+  $('group-make').addEventListener('click',()=>{
+    if(busy||projecting||mode!=='groups')return;
+    if(extra.groups&&!win.confirm('班分けの結果を新しい結果に置き換えますか？'))return;
+    try{
+      const output=teacher.constrainedGroups(state,groupMode,groupValue,pairs,fill);
+      if(output.status!=='ok'){say(output.status==='limit'?'探索上限まで条件を満たす班分けが見つかりませんでした。再試行または条件・班数を見直してください。':output.status==='impossible'?'現在の条件・班数では条件を満たす班分けができません。条件を見直してください。':'班分けの設定を確認してください。');return;}
+      extra={...extra,groups:output.result};persist();render();say(output.result.groups.length+'班を作りました。');
+    }catch{say('班分けを実行できませんでした。前の結果は残っています。');}
+  });
+  $('role-make').addEventListener('click',()=>{
+    if(projecting||busy||!extra.groups||groupStale(extra.groups))return;
+    if(teacher.validRoles(extra.groups)&&!win.confirm('役割だけをもう一度抽選しますか？'))return;
+    try{extra={...extra,groups:teacher.assignRoles(extra.groups,fill)};persist();renderGroups();say('各班の役割を決めました。');}catch{say('役割を抽選できませんでした。');}
+  });
+  $('role-clear').addEventListener('click',()=>{if(projecting||busy||!teacher.validRoles(extra.groups))return;const {roles,...groups}=extra.groups;extra={...extra,groups};persist();renderGroups();say('役割を解除しました。');});
+  $('group-export').addEventListener('click',()=>{if(extra.groups&&!groupStale(extra.groups))download(teacher.roleRows(extra.groups),'gorilla-groups');});
+  function doSwap(a,b){
+    if(projecting||busy)return;
+    const next=teacher.swapSeats(state,extra.seats,locks,a,b);selectedSeat=null;dragSeat=null;
+    if(!next){renderSeats();say('この席は入れ替えできません。');return;}
+    seatUndo=extra.seats;extra={...extra,seats:next};persist();renderSeats();say('座席を入れ替えました。');
+  }
+  function chooseSeat(i){
+    if(projecting||busy||!extra.seats||seatStale(extra.seats))return;
+    if(selectedSeat===null){selectedSeat=i;renderSeats();$('seat-results').children[i]?.focus();}
+    else if(selectedSeat===i){selectedSeat=null;renderSeats();$('seat-results').children[i]?.focus();}
+    else{doSwap(selectedSeat,i);$('seat-results').children[i]?.focus();}
+  }
+  $('seat-undo-swap').addEventListener('click',()=>{
+    if(projecting||busy||!seatUndo||!extra.seats||seatStale(seatUndo))return;
+    extra={...extra,seats:seatUndo};seatUndo=null;selectedSeat=null;persist();renderSeats();say('直前の入れ替えを取り消しました。');
+  });
+  $('lock-add').addEventListener('click',()=>{
+    if(projecting||busy)return;
+    const next=teacher.addLock(locks,Number($('lock-n').value),Number($('lock-row').value),Number($('lock-col').value),state.total,seatRows,seatCols);
+    if(!next){say('有効な番号・行・列を指定してください。別の番号が固定された席は指定できません。');return;}
+    locks=next;selectedSeat=null;seatUndo=null;$('lock-n').value='';$('lock-row').value='';$('lock-col').value='';renderSeats();say('固定席を設定しました。');
+  });
+  $('lock-clear').addEventListener('click',()=>{if(!projecting&&locks.length&&win.confirm('固定席をすべて解除しますか？')){locks=[];seatUndo=null;selectedSeat=null;renderSeats();say('固定席を解除しました。');}});
+  $('seat-rows').addEventListener('change',()=>{seatRows=Number($('seat-rows').value);selectedSeat=null;renderSeats();});
+  $('seat-cols').addEventListener('change',()=>{seatCols=Number($('seat-cols').value);selectedSeat=null;renderSeats();});
   $('seat-auto').addEventListener('click',()=>{const n=cc.eligible(state).length;seatCols=Math.min(10,Math.ceil(Math.sqrt(n)));seatRows=Math.ceil(n/seatCols);renderSeats();});
   $('seat-make').addEventListener('click',()=>{
-    if(busy||mode!=='seats')return;
+    if(busy||projecting||mode!=='seats')return;
     if(extra.seats&&!win.confirm('座席表を新しい結果に置き換えますか？'))return;
-    try{const result=cc.seats(state,seatRows,seatCols,fill);if(!result){say('席数を確認してください。');return;}extra={...extra,seats:result};persist();render();say('座席表を作りました。');}catch{say('乱数を取得できません。');}
+    try{const result=teacher.lockedSeats(state,seatRows,seatCols,locks,fill);if(!result){say('席数と固定席を確認してください。');return;}extra={...extra,seats:result};seatUndo=null;selectedSeat=null;persist();render();say('座席表を作りました。');}catch{say('座席を抽選できませんでした。');}
   });
-  $('seat-export').addEventListener('click',()=>{if(extra.seats&&!statusFor(extra.seats))download(cc.assignmentRows(extra.seats,'seats'),'gorilla-seats');});
+  $('seat-export').addEventListener('click',()=>{if(extra.seats&&!seatStale(extra.seats))download(cc.assignmentRows(extra.seats,'seats'),'gorilla-seats');});
   $('bingo-draw').addEventListener('click',()=>{
     if(busy||mode!=='bingo')return;
     try{const d=core.draw(extra.bingo,fill);if(!d)return;unlockAudio();extra={...extra,bingo:d.state};persist();renderBingo();tone(392,.18);tone(659,.2,.12);say('ビンゴ '+cc.bingoLabel(d.number)+' が出ました。');}catch{say('乱数を取得できません。');}
@@ -604,6 +811,12 @@ function bootClassroom(core,cc,doc,win){
   $('bingo-undo').addEventListener('click',()=>{if(!extra.bingo.history.length||!win.confirm('直前のビンゴ番号を取り消しますか？'))return;extra={...extra,bingo:core.undo(extra.bingo)};persist();renderBingo();say('ビンゴの直前の番号を戻しました。');});
   $('bingo-reset').addEventListener('click',()=>{if(!extra.bingo.history.length||!win.confirm('ビンゴの履歴だけをリセットしますか？'))return;extra={...extra,bingo:core.reset(extra.bingo)};persist();renderBingo();say('ビンゴをリセットしました。');});
   $('bingo-export').addEventListener('click',()=>{if(extra.bingo.history.length)download([['抽選順','ビンゴ番号'],...extra.bingo.history.map((n,i)=>[i+1,cc.bingoLabel(n)])],'gorilla-bingo');});
+  $('project').addEventListener('click',()=>{
+    if(busy)return;projecting=!projecting;selectedSeat=null;dragSeat=null;editing=false;
+    if(projecting){showNames=false;closeResult();say('番号のみの教室投影モードです。');}
+    else say('教室投影を終了しました。');
+    render();
+  });
   const full=$('fullscreen');
   if(!doc.fullscreenEnabled||!doc.documentElement.requestFullscreen)full.hidden=true;
   else{
@@ -612,9 +825,10 @@ function bootClassroom(core,cc,doc,win){
   }
   doc.addEventListener('keydown',e=>{if(e.code==='Space'&&!e.repeat&&!dialog.open&&!busy&&(e.target===doc.body||e.target===doc.documentElement)){if(mode==='draw'){e.preventDefault();start();}else if(mode==='bingo'){e.preventDefault();$('bingo-draw').click();}}});
   // Protect children’s names: no storage, export, logging, network or interpolation into HTML.
-  win.addEventListener('pagehide',()=>{names={};showNames=false;$('roster-input').value='';closeResult();render();});
+  function clearPrivateRules(){pairs=[];locks=[];seatUndo=null;selectedSeat=null;dragSeat=null;for(const id of ['pair-a','pair-b','lock-n','lock-row','lock-col'])$(id).value='';}
+  win.addEventListener('pagehide',()=>{names={};showNames=false;clearPrivateRules();$('roster-input').value='';closeResult();render();});
   // Best-effort sync from another tab; not an exclusive cross-tab lock.
-  win.addEventListener('storage',e=>{if((e.key===DRAW_KEY||e.key===EXTRA_KEY)&&!busy){state=core.restore(storageRead(DRAW_KEY))||core.fresh();extra=cc.restore(storageRead(EXTRA_KEY));names={};showNames=false;$('roster-input').value='';closeResult();render();say('別のタブの保存内容を読み込みました。名簿は消去しました。');}});
+  win.addEventListener('storage',e=>{if((e.key===DRAW_KEY||e.key===EXTRA_KEY)&&!busy){state=core.restore(storageRead(DRAW_KEY))||core.fresh();extra=cc.restore(storageRead(EXTRA_KEY));names={};showNames=false;clearPrivateRules();$('roster-input').value='';closeResult();render();say('別のタブの保存内容を読み込みました。名簿・個別条件は消去しました。');}});
   persist();render();
   if(raw&&!core.restore(raw))say('以前の番号抽選データを読み込めなかったため、新しい状態で開始しました。');
 }
