@@ -50,3 +50,7 @@ node tests/quality.test.cjs
 ```
 
 ロジック検証、保存互換、CSV、DOM参照、模擬DOMでの操作検証を実施します。実機では画面サイズ、全画面、ダウンロード、音声、CSVファイル選択、座席横スクロール、ダイアログ、投影時の氏名設定を確認してください。ブラウザの印刷から座席表・班分けを印刷することもできます。
+
+### 実ブラウザQA
+
+GitHub Actions の Browser QA は Chromium で画面幅320・375・480・768・1280px、主要操作、印刷PDFページ数、オフライン再読み込み、保存失敗・復旧を検証します。生成するスクリーンショット・PDFは架空の番号・テストデータのみです。ローカルでは `npm install --no-save --package-lock=false playwright@1.56.1`、`npx playwright install chromium`、`node tests/browser.qa.cjs` で実行できます。ブラウザや実機の機種別検証とは区別してください。
