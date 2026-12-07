@@ -54,3 +54,11 @@ node tests/quality.test.cjs
 ### 実ブラウザQA
 
 GitHub Actions の Browser QA は Chromium で画面幅320・375・480・768・1280px、主要操作、印刷PDFページ数、オフライン再読み込み、保存失敗・復旧を検証します。生成するスクリーンショット・PDFは架空の番号・テストデータのみです。ローカルでは `npm install --no-save --package-lock=false playwright@1.56.1`、`npx playwright install chromium`、`node tests/browser.qa.cjs` で実行できます。ブラウザや実機の機種別検証とは区別してください。
+
+### 公開先・追加検証
+
+- 公開URL: https://manabitane.jp/gorilla_draw/
+- Chromium QA（v3.4.0・コミット 71b1633）: 57項目、既存単体・模擬UIテスト12,709項目を通過。[検証ログ](https://github.com/Kou-no1/gorilla_draw/actions/runs/47832038986)
+- WebKit の iPhone 13 モバイルエミュレーションで5モードの表示、タップ、座席交換、保存復元を追加検証します。物理iPhone実機の検証ではありません。
+- main への更新時に、公開URLのHTTPS配信、バージョン、manifest、Service Worker、PNGアイコンの5資材を読み取り専用で確認します。公開設定を変更するテストではありません。
+- iPhone/iPadでのホーム画面追加、Chromebook実機での印刷・投影、音声の聞こえ方は別途確認してください。

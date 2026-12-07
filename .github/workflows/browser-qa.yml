@@ -33,3 +33,37 @@ jobs:
           name: gorilla-draw-browser-qa
           path: qa-output/
           if-no-files-found: ignore
+  webkit-mobile:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install WebKit for mobile browser QA
+        run: |
+          npm install --no-save --package-lock=false playwright@1.56.1
+          npx playwright install --with-deps webkit
+          sudo apt-get update -qq
+          sudo apt-get install -y fonts-noto-cjk
+      - name: Mobile WebKit touch and state checks
+        run: node tests/webkit.qa.cjs
+      - name: Save synthetic mobile screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gorilla-draw-webkit-qa
+          path: qa-output/
+          if-no-files-found: ignore
+  production-smoke:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify deployed HTTPS app and PWA resources
+        run: node tests/production.qa.cjs
