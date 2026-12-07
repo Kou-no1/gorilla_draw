@@ -79,7 +79,11 @@ async function utilityUI(core,cc,util,ids,boot,fakeDOM){
   boot(core,cc,doc,win);
   const current=()=>JSON.parse(data['gorilla-draw:classroom:v1']);
   await m.modes.children[4].click();
-  await m['rotation-next'].click();ok(current().rotation.daily.length===1&&current().rotation.daily[0].length===2,'rotation UI');
+  await m['rotation-absence-grid'].children[6].click();
+  ok(m['rotation-absence-status'].textContent.includes('当番専用'),'independent absence UI');
+  await m['rotation-next'].click();ok(current().rotation.daily.length===1&&current().rotation.daily[0].length===2&&!current().rotation.daily[0].includes(7),'rotation UI with absence');
+  ok(JSON.parse(data['gorilla-draw:v2']).history[0]===7&&JSON.parse(data['gorilla-draw:v2']).excluded.length===0,'rotation absence preserves draw');
+  await m['rotation-absence-reset'].click();ok(m['rotation-absence-status'].textContent.includes('共通'),'rotation absence reset');
   await m['rotation-types'].children[1].click();await m['rotation-next'].click();ok(current().rotation.duty.length===1,'duty UI');
   await m['rotation-undo'].click();ok(current().rotation.duty.length===0&&current().rotation.daily.length===1,'undo independent');
   await m.modes.children[3].click();m['card-count'].value='7';await m['card-count'].emit('change');await m['card-make'].click();

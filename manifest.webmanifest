@@ -1,0 +1,26 @@
+{
+  "id": "./",
+  "name": "GORILLA DRAW – 教室のランダムツール",
+  "short_name": "GORILLA DRAW",
+  "description": "番号抽選・班分け・座席決め・ビンゴ・当番ローテーション",
+  "lang": "ja",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#14120f",
+  "theme_color": "#14120f",
+  "icons": [
+    {
+      "src": "./icons/gd-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/gd-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
